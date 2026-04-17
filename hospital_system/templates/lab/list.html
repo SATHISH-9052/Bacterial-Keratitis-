@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Laboratory Queue | Bacterial Keratitis System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1>Diagnostics & Laboratory Queue</h1>
+        <p class="text-muted">Manage clinical test results, culture inputs, and diagnostic statuses.</p>
+    </div>
+</div>
+
+<div class="dash-grid" style="grid-template-columns: repeat(3, 1fr);">
+    <div class="stat-card">
+        <div class="stat-header"><span>Pending Tests</span><i class="fa-solid fa-hourglass-half"></i></div>
+        <div class="stat-value text-warning">{{ stats.pending|default(0) }}</div>
+        <div class="stat-trend text-muted">Awaiting analysis</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header"><span>Completed Today</span><i class="fa-solid fa-check-double"></i></div>
+        <div class="stat-value text-success">{{ stats.completed_today|default(0) }}</div>
+        <div class="stat-trend text-muted">Processed samples</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header"><span>High Risk Pending</span><i class="fa-solid fa-triangle-exclamation text-danger"></i></div>
+        <div class="stat-value text-danger">{{ stats.high_risk|default(0) }}</div>
+        <div class="stat-trend text-muted">Requires immediate attention</div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+    <!-- Lab Queue -->
+    <div class="stat-card" style="padding:0; overflow:hidden;">
+        <table class="data-table" style="width: 100%; text-align: left; border-collapse: collapse;">
+            <thead style="background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border-color);">
+                <tr>
+                    <th style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500;">Patient</th>
+                    <th style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500;">Test Panel</th>
+                    <th style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500;">Status</th>
+                    <th style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500;">Date Logged</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for l in labs %}
+                <tr style="border-bottom: 1px solid var(--border-color);">
+                    <td style="padding: 15px 20px;">
+                        <span style="font-weight: 600;">{{ l.patient_name }}</span><br>
+                        <span style="font-size: 0.75rem; color: var(--text-muted);">ID: {{ "%04d" | format(l.patient_id) }}</span>
+                    </td>
+                    <td style="padding: 15px 20px; font-weight: 500;">{{ l.test_name }}</td>
+                    <td style="padding: 15px 20px;">
+                        <span class="badge badge-outline-{% if l.status == 'Pending' %}receptionist{% else %}lab{% endif %}">
+                            {{ l.status }}
+                        </span>
+                        {% if l.risk_level == 'High' %}
+                            <span class="badge badge-outline-admin"><i class="fa-solid fa-fire"></i> High Risk</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem;">{{ l.created_at[:10] }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" style="padding: 20px; text-align: center; color: var(--text-muted);">No lab results in queue.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Add Result Form -->
+    {% if current_user.role_level >= 3 %}
+    <div class="stat-card">
+        <h3 style="font-size: 0.9rem; text-transform: uppercase; margin-bottom: 20px; color: var(--text-muted); border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+            <i class="fa-solid fa-microscope"></i> Enter Diagnostics
+        </h3>
+        
+        <form action="{{ url_for('lab.add') }}" method="POST">
+            <div class="form-group">
+                <label>Select Patient</label>
+                <select name="patient_id" required class="form-control">
+                    <option value="">-- Search Patient --</option>
+                    {% for p in patients %}
+                        <option value="{{ p.patient_id }}">{{ p.name }} (ID: {{ "%04d" | format(p.patient_id) }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Test Panel Type</label>
+                <select name="test_type" required class="form-control">
+                    <option value="Corneal Scraping (Gram Stain)">Corneal Scraping (Gram Stain)</option>
+                    <option value="Fungal Culture">Fungal Culture</option>
+                    <option value="Bacterial Culture & Sensitivity">Bacterial Culture & Sensitivity</option>
+                    <option value="PCR Analysis">PCR Analysis</option>
+                </select>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                 <div class="form-group">
+                    <label>Status</label>
+                    <select name="status" required class="form-control">
+                        <option value="Completed">Completed</option>
+                        <option value="Pending">Pending Analysis</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Risk Indicator</label>
+                    <select name="risk_level" required class="form-control">
+                        <option value="Low">Low Risk</option>
+                        <option value="Medium">Medium Risk</option>
+                        <option value="High">High Risk</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Clinical Findings / Results Text</label>
+                <textarea name="result" rows="4" class="form-control" placeholder="Gram positive cocci in clusters..."></textarea>
+            </div>
+            
+            <button class="btn btn-primary btn-block mt-4"><i class="fa-solid fa-save"></i> Submit Case Result</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.d-flex { display: flex; }
+.justify-content-between { justify-content: space-between; }
+.align-items-center { align-items: center; }
+
+.text-success { color: var(--success); }
+.text-warning { color: var(--warning); }
+.text-danger { color: var(--danger); }
+.mt-4 { margin-top: 1.5rem; }
+
+.badge { padding: 4px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 500; }
+.badge-outline-receptionist { border: 1px solid rgba(245, 158, 11, 0.5); color: #fcd34d; background: rgba(245, 158, 11, 0.1); }
+.badge-outline-lab { border: 1px solid rgba(16, 185, 129, 0.5); color: #6ee7b7; background: rgba(16, 185, 129, 0.1); }
+.badge-outline-admin { border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; background: rgba(239, 68, 68, 0.1); }
+
+.form-control { width: 100%; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main); padding: 10px 15px; border-radius: 8px; outline: none; font-family: inherit; font-size: 0.95rem; }
+.form-control:focus { border-color: var(--primary); }
+select.form-control { appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 1rem center; background-size: 1em; padding-right: 2.5rem; }
+select.form-control option { background: var(--bg-panel); color: var(--text-main); }
+</style>
+{% endblock %}

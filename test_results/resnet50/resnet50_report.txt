@@ -1,0 +1,9 @@
+              precision    recall  f1-score   support
+
+   keratitis       0.56      0.90      0.69        10
+      normal       0.77      1.00      0.87        10
+       other       1.00      0.10      0.18        10
+
+    accuracy                           0.67        30
+   macro avg       0.78      0.67      0.58        30
+weighted avg       0.78      0.67      0.58        30

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Add Medical Note | Bacterial Keratitis System{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{{ url_for('patient.detail', id=patient.patient_id) }}" style="color:var(--primary); font-size:0.9rem; margin-bottom:10px; display:inline-block;"><i class="fa-solid fa-arrow-left"></i> Back to Patient File</a>
+    <h1>Append Clinical Note</h1>
+    <p class="text-muted">Add a new medical record for {{ patient.name }}.</p>
+</div>
+
+<div class="stat-card" style="max-width: 600px;">
+    <form action="{{ url_for('medical.add', patient_id=patient.patient_id) }}" method="POST">
+        <div class="form-group">
+            <label for="record_type">Record Category</label>
+            <select id="record_type" name="record_type" required class="form-control">
+                <option value="General Observation">General Observation</option>
+                <option value="Treatment Plan">Treatment Plan</option>
+                <option value="Surgical Note">Surgical Note</option>
+                <option value="Post-Op Followup">Post-Op Followup</option>
+                <option value="Prescription Change">Prescription Change</option>
+            </select>
+        </div>
+        
+        <div class="form-group text-editor-mock mb-4">
+            <label for="notes">Clinical Narrative</label>
+            <textarea id="notes" name="notes" required class="form-control" rows="8" placeholder="Enter findings, symptoms, or treatment specifics here..."></textarea>
+        </div>
+        
+        <div class="alert alert-warning" style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); color: var(--warning); padding: 12px; border-radius: 6px; font-size: 0.85rem; margin-bottom: 20px;">
+            <i class="fa-solid fa-lock"></i> <strong>Immutable Record:</strong> Once submitted, clinical notes cannot be edited or deleted to preserve audit integrity.
+        </div>
+        
+        <div style="display: flex; justify-content: flex-end; gap: 15px;">
+            <a href="{{ url_for('patient.detail', id=patient.patient_id) }}" class="btn btn-outline">Cancel</a>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-file-signature"></i> Append to Record</button>
+        </div>
+    </form>
+</div>
+
+<style>
+.form-control { width: 100%; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main); padding: 10px 15px; border-radius: 8px; outline: none; font-family: inherit; font-size: 0.95rem; }
+.form-control:focus { border-color: var(--primary); }
+select.form-control { appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 1rem center; background-size: 1em; padding-right: 2.5rem; }
+select.form-control option { background: var(--bg-panel); color: var(--text-main); }
+.mb-4 { margin-bottom: 1.5rem; }
+</style>
+{% endblock %}

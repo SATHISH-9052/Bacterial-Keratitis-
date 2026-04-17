@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Staff Management | Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1>Staff Management</h1>
+        <p class="text-muted">Manage hospital personnel, roles, and system access levels.</p>
+    </div>
+    
+    <div class="header-actions" style="display: flex; gap: 10px;">
+        <button class="btn btn-outline"><i class="fa-solid fa-filter"></i> Filters</button>
+        <button class="btn btn-outline"><i class="fa-solid fa-download"></i> Export</button>
+        <a href="{{ url_for('staff.create') }}" class="btn btn-primary"><i class="fa-solid fa-user-plus"></i> New Account</a>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+    <!-- Staff Table -->
+    <div class="stat-card" style="padding: 0; overflow: hidden;">
+        <table class="data-table" style="width: 100%; text-align: left; border-collapse: collapse;">
+            <thead style="background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border-color);">
+                <tr>
+                    <th style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500;">Staff Member</th>
+                    <th style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500;">Role</th>
+                    <th style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500;">Status</th>
+                    <th style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500;">Joined</th>
+                    <th style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500; text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in staff %}
+                <tr style="border-bottom: 1px solid var(--border-color);">
+                    <td style="padding: 15px 20px;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div class="user-avatar" style="background:#2d2d3a; color:white;">{{ s.full_name[0] }}</div>
+                            <div>
+                                <div style="font-weight: 600;">{{ s.full_name }}</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">STF-{{ "%03d" | format(s.staff_id) }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="padding: 15px 20px;">
+                        <span class="badge badge-outline-{{ s.role_name|lower }}">{{ s.role_name }}</span>
+                    </td>
+                    <td style="padding: 15px 20px;">
+                        {% if s.is_active %}
+                            <span style="color: var(--text-main); font-weight: 500; display:flex; align-items:center; gap:6px;">
+                                <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--success);"></span> Active
+                            </span>
+                        {% else %}
+                            <span style="color: var(--text-muted); display:flex; align-items:center; gap:6px;">
+                                <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#475569;"></span> Inactive
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem;">
+                        {{ s.created_at[:10] }}
+                    </td>
+                    <td style="padding: 15px 20px; text-align: right;">
+                        <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                            {% if s.staff_id != current_user.user_id %}
+                            <form method="POST" action="{{ url_for('staff.toggle', id=s.staff_id) }}" style="margin:0;">
+                                <button type="submit" class="btn btn-sm btn-outline" title="{% if s.is_active %}Deactivate{% else %}Activate{% endif %}">
+                                    <i class="fa-solid fa-{% if s.is_active %}ban{% else %}check{% endif %}"></i>
+                                </button>
+                            </form>
+                            {% if current_user.role_level >= 7 %}
+                            <form method="POST" action="{{ url_for('staff.delete', id=s.staff_id) }}" onsubmit="return confirm('Delete {{ s.full_name }}?')" style="margin:0;">
+                                <button type="submit" class="btn btn-sm btn-outline" style="border-color:var(--danger); color:var(--danger);" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                            {% endif %}
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" style="padding: 20px; text-align: center; color: var(--text-muted);">No staff found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Profile Detail Panel (Dynamic) -->
+    <div class="stat-card">
+        <div style="display: flex; justify-content: space-between; align-items:center; margin-bottom: 20px;">
+            <span style="font-size:0.8rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px;">Your Profile</span>
+            <a href="{{ url_for('settings.index') }}" class="btn btn-sm" style="color:var(--primary); background:none; padding:0;">Settings</a>
+        </div>
+        
+        <div style="text-align: center; margin-bottom: 30px;">
+            <div class="user-avatar" style="width: 80px; height: 80px; font-size: 2rem; margin: 0 auto 15px auto; background-color: #2d2d3a; border:3px solid var(--bg-panel); outline: 2px solid var(--border-color);">
+                {{ current_user.full_name[0] }}
+            </div>
+            <h3 style="margin-bottom: 5px;">{{ current_user.full_name }}</h3>
+            <p style="color: var(--primary); font-size: 0.85rem;">{{ current_user.role_name }}</p>
+        </div>
+        
+        <h4 style="font-size:0.85rem; text-transform:uppercase; color:var(--text-muted); margin-bottom:15px; border-bottom:1px solid var(--border-color); padding-bottom:8px;"><i class="fa-solid fa-shield-halved"></i> System Permissions</h4>
+        <ul style="list-style: none; font-size: 0.85rem;">
+            <li style="display:flex; justify-content:space-between; margin-bottom:10px;">View Dashboard <i class="fa-solid fa-check" style="color:var(--success);"></i></li>
+            <li style="display:flex; justify-content:space-between; margin-bottom:10px;">Manage Patient Records 
+                {% if current_user.role_level >= 2 %}<i class="fa-solid fa-check" style="color:var(--success);"></i>{% else %}<i class="fa-solid fa-xmark" style="color:var(--danger);"></i>{% endif %}
+            </li>
+            <li style="display:flex; justify-content:space-between; margin-bottom:10px;">View AI Screening
+                {% if current_user.role_level >= 5 %}<i class="fa-solid fa-check" style="color:var(--success);"></i>{% else %}<i class="fa-solid fa-xmark" style="color:var(--danger);"></i>{% endif %}
+            </li>
+            <li style="display:flex; justify-content:space-between; margin-bottom:10px;">Manage Staff
+                {% if current_user.role_level >= 6 %}<i class="fa-solid fa-check" style="color:var(--success);"></i>{% else %}<i class="fa-solid fa-xmark" style="color:var(--danger);"></i>{% endif %}
+            </li>
+            <li style="display:flex; justify-content:space-between; margin-bottom:10px;">Full Admin Access
+                {% if current_user.role_level >= 7 %}<i class="fa-solid fa-check" style="color:var(--success);"></i>{% else %}<i class="fa-solid fa-xmark" style="color:var(--danger);"></i>{% endif %}
+            </li>
+        </ul>
+
+        <div style="margin-top:20px; padding-top:15px; border-top:1px solid var(--border-color);">
+            <p style="font-size:0.8rem; color:var(--text-muted);">
+                <i class="fa-solid fa-circle-info"></i> Staff: {{ staff|length }} members &middot; 
+                {{ staff|selectattr('is_active')|list|length }} active
+            </p>
+        </div>
+    </div>
+</div>
+
+<style>
+.d-flex { display: flex; }
+.justify-content-between { justify-content: space-between; }
+.align-items-center { align-items: center; }
+.btn-outline { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
+.btn-outline:hover { background: rgba(255,255,255,0.05); }
+
+.badge { padding: 4px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 500; }
+.badge-outline-doctor { border: 1px solid rgba(124, 58, 237, 0.5); color: #a78bfa; background: rgba(124, 58, 237, 0.1); }
+.badge-outline-admin { border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; background: rgba(239, 68, 68, 0.1); }
+.badge-outline-nurse { border: 1px solid rgba(6, 182, 212, 0.5); color: #67e8f9; background: rgba(6, 182, 212, 0.1); }
+.badge-outline-receptionist { border: 1px solid rgba(245, 158, 11, 0.5); color: #fcd34d; background: rgba(245, 158, 11, 0.1); }
+.badge-outline-lab { border: 1px solid rgba(16, 185, 129, 0.5); color: #6ee7b7; background: rgba(16, 185, 129, 0.1); }
+.badge-outline-management { border: 1px solid rgba(236, 72, 153, 0.5); color: #f472b6; background: rgba(236, 72, 153, 0.1); }
+.badge-outline-general { border: 1px solid rgba(148, 163, 184, 0.5); color: #cbd5e1; background: rgba(148, 163, 184, 0.1); }
+</style>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}New Patient Intake | Bacterial Keratitis System{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{{ url_for('patient.list_patients') }}" style="color:var(--primary); font-size:0.9rem; margin-bottom:15px; display:inline-block;"><i class="fa-solid fa-arrow-left"></i> Back to Patient Directory</a>
+    <h1>New Registration</h1>
+    <p class="text-muted">Enter patient demographics and link external Health IDs.</p>
+</div>
+
+<div class="stat-card" style="max-width: 600px;">
+    <form action="{{ url_for('patient.add') }}" method="POST">
+        
+        <h3 style="font-size: 0.85rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
+            <i class="fa-regular fa-id-badge"></i> Identity
+        </h3>
+        <div class="form-group">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name" required class="form-control" placeholder="e.g. Johnathan Doe">
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div class="form-group">
+                <label for="age">Age</label>
+                <input type="number" id="age" name="age" required class="form-control" placeholder="Yrs">
+            </div>
+            <div class="form-group">
+                <label for="gender">Gender</label>
+                <select id="gender" name="gender" required class="form-control">
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="form-group" style="margin-bottom: 30px;">
+            <label for="blood_group">Blood Group</label>
+            <input type="text" id="blood_group" name="blood_group" class="form-control" placeholder="e.g. O+">
+        </div>
+
+        <h3 style="font-size: 0.85rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
+            <i class="fa-solid fa-phone"></i> Communication
+        </h3>
+        <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input type="text" id="phone" name="phone" class="form-control" placeholder="+1 (555) 000-0000">
+        </div>
+        <div class="form-group">
+            <label for="whatsapp_number">WhatsApp Number (For Referrals)</label>
+            <input type="text" id="whatsapp_number" name="whatsapp_number" class="form-control" placeholder="+15550000000 (include country code)">
+        </div>
+        
+        <div class="form-group" style="margin-bottom: 30px;">
+            <label for="emergency_contact">Emergency Contact</label>
+            <input type="text" id="emergency_contact" name="emergency_contact" class="form-control" placeholder="Relation & Phone">
+        </div>
+
+        <h3 style="font-size: 0.85rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
+            <i class="fa-solid fa-link"></i> Digital Health Link
+        </h3>
+        <div class="form-group" style="background: rgba(124, 58, 237, 0.05); padding: 15px; border-radius: 8px; border: 1px dashed var(--primary);">
+            <label for="health_id" style="color: var(--text-main); font-weight: 500;">Link Telegram Health ID</label>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px;">Connect the patient to our automated screening bot for instant results.</p>
+            <input type="text" id="health_id" name="health_id" class="form-control" placeholder="@username or ID">
+        </div>
+
+        <div style="margin-top: 30px; display: flex; justify-content: flex-end; gap: 15px;">
+            <a href="{{ url_for('patient.list_patients') }}" class="btn btn-outline">Cancel</a>
+            <button type="submit" class="btn btn-primary btn-block" style="width: auto;"><i class="fa-solid fa-file-medical"></i> Register Patient</button>
+        </div>
+    </form>
+</div>
+
+<style>
+.form-control {
+    width: 100%;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    padding: 10px 15px;
+    border-radius: 8px;
+    outline: none;
+    font-family: inherit;
+    font-size: 0.95rem;
+}
+.form-control:focus { border-color: var(--primary); }
+select.form-control { appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 1rem center; background-size: 1em; padding-right: 2.5rem; }
+select.form-control option { background: var(--bg-panel); color: var(--text-main); }
+</style>
+{% endblock %}

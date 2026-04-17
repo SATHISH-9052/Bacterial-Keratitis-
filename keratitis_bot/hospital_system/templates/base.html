@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Bacterial Keratitis AI Screening & Management System{% endblock %}</title>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="light-theme">
+
+    {% if current_user %}
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon"><i class="fa-solid fa-staff-snake"></i></div>
+            <div class="logo-text">Bacterial Keratitis AI<br><small>Management System</small></div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('dashboard.index') }}" class="nav-item {% if request.endpoint == 'dashboard.index' %}active{% endif %}">
+                <i class="fa-solid fa-border-all"></i> Dashboard
+            </a>
+            
+            {% if current_user.role_level >= 2 %}
+            <a href="{{ url_for('patient.list_patients') }}" class="nav-item {% if request.blueprint == 'patient' %}active{% endif %}">
+                <i class="fa-solid fa-users"></i> Patients
+            </a>
+            {% endif %}
+            
+            {% if current_user.role_level >= 5 %}
+            <a href="{{ url_for('ml.list_reports') }}" class="nav-item {% if request.blueprint == 'ml' %}active{% endif %}">
+                <i class="fa-solid fa-brain"></i> AI Screening
+            </a>
+            {% endif %}
+            
+            {% if current_user.role_level >= 3 %}
+            <a href="{{ url_for('lab.list_labs') }}" class="nav-item {% if request.blueprint == 'lab' %}active{% endif %}">
+                <i class="fa-solid fa-flask"></i> Lab Results
+            </a>
+            {% endif %}
+            
+            {% if current_user.role_level >= 4 %}
+            <a href="{{ url_for('medical.list_records') }}" class="nav-item {% if request.blueprint == 'medical' %}active{% endif %}">
+                <i class="fa-solid fa-notes-medical"></i> Medical Records
+            </a>
+            {% endif %}
+
+            {% if current_user.role_level >= 5 %}
+            <a href="{{ url_for('bot_users.list_bot_users') }}" class="nav-item {% if request.blueprint == 'bot_users' %}active{% endif %}">
+                <i class="fa-solid fa-robot"></i> Bot Users
+            </a>
+            {% endif %}
+            
+            {% if current_user.role_level >= 6 %}
+            <a href="{{ url_for('staff.active_staff') }}" class="nav-item {% if request.blueprint == 'staff' %}active{% endif %}">
+                <i class="fa-solid fa-user-shield"></i> Staff Management
+            </a>
+            <a href="{{ url_for('analytics.dashboard') }}" class="nav-item {% if request.blueprint == 'analytics' %}active{% endif %}">
+                <i class="fa-solid fa-chart-line"></i> Analytics
+            </a>
+            {% endif %}
+
+            <a href="{{ url_for('settings.index') }}" class="nav-item {% if request.blueprint == 'settings' %}active{% endif %}">
+                <i class="fa-solid fa-gear"></i> Settings
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <a href="{{ url_for('auth.logout') }}" class="nav-item text-danger">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </a>
+            <div class="system-status">
+                <div class="status-indicator online"></div>
+                <span>Telegram Bot Online</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content wrapper -->
+    <div class="main-wrapper">
+        <!-- Top Navigation -->
+        <header class="top-nav">
+            <div class="search-bar" style="position:relative;">
+                <i class="fa-solid fa-search"></i>
+                <input type="text" id="globalSearch" placeholder="Search patients, staff, or IDs..." autocomplete="off">
+                <div id="searchResults" style="display:none; position:absolute; top:100%; left:0; right:0; background:var(--bg-panel); border:1px solid var(--border-color); border-radius:8px; margin-top:4px; max-height:300px; overflow-y:auto; z-index:1000; box-shadow: 0 8px 24px rgba(0,0,0,0.3);"></div>
+            </div>
+            
+            <div class="nav-actions">
+                <button class="icon-btn"><i class="fa-regular fa-bell"></i></button>
+                
+                {% if current_user.role_level >= 2 %}
+                <a href="{{ url_for('patient.add') }}" class="btn btn-primary btn-sm">
+                    <i class="fa-solid fa-plus"></i> Quick Create
+                </a>
+                {% endif %}
+                
+                <div class="user-profile">
+                    <div class="user-info">
+                        <span class="user-name">{{ current_user.full_name }}</span>
+                        <span class="user-role">{{ current_user.role_name|upper }}</span>
+                    </div>
+                    <div class="user-avatar">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Flash Messages -->
+        <div class="flash-messages">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        <!-- Page Content -->
+        <main class="content-area">
+            {% block content %}{% endblock %}
+        </main>
+        
+        <footer class="main-footer">
+            <p>&copy; 2026 Bacterial Keratitis AI Screening System. All rights reserved. Clinical Version 2.4.0-Stable.</p>
+        </footer>
+    </div>
+    {% else %}
+        <!-- Login Page Layout -->
+        <div class="login-wrapper">
+            {% block login_content %}{% endblock %}
+        </div>
+    {% endif %}
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Global Search Script -->
+    {% if current_user %}
+    <script>
+    (function(){
+        const input = document.getElementById('globalSearch');
+        const results = document.getElementById('searchResults');
+        if(!input) return;
+        
+        let timeout;
+        input.addEventListener('input', function(){
+            clearTimeout(timeout);
+            const q = this.value.trim();
+            if(q.length < 2){ results.style.display='none'; return; }
+            timeout = setTimeout(()=>{
+                fetch('/search?q='+encodeURIComponent(q))
+                .then(r=>r.json())
+                .then(data=>{
+                    if(data.length===0){
+                        results.innerHTML='<div style="padding:15px;color:var(--text-muted);text-align:center;">No results found</div>';
+                    } else {
+                        results.innerHTML = data.map(item => 
+                            '<a href="'+item.url+'" style="display:flex;align-items:center;gap:12px;padding:10px 15px;color:var(--text-main);text-decoration:none;border-bottom:1px solid var(--border-color);">'
+                            +'<i class="fa-solid fa-'+item.icon+'" style="color:var(--primary);width:16px;"></i>'
+                            +'<div><div style="font-weight:500;">'+item.name+'</div>'
+                            +'<div style="font-size:0.75rem;color:var(--text-muted);">'+item.type+(item.id?' · '+item.id:'')+'</div></div></a>'
+                        ).join('');
+                    }
+                    results.style.display='block';
+                }).catch(()=>{results.style.display='none';});
+            }, 300);
+        });
+        
+        document.addEventListener('click', function(e){
+            if(!input.contains(e.target) && !results.contains(e.target)){
+                results.style.display='none';
+            }
+        });
+    })();
+    </script>
+    {% endif %}
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

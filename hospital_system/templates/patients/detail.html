@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Record | {{ patient.name }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{{ url_for('patient.list_patients') }}" style="color:var(--primary); font-size:0.9rem; margin-bottom:15px; display:inline-block;"><i class="fa-solid fa-arrow-left"></i> Back to Patient Directory</a>
+</div>
+
+<!-- Header Profile Panel -->
+<div class="stat-card" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding: 25px;">
+    <div style="display: flex; align-items: center; gap: 20px;">
+        <div class="user-avatar" style="width: 70px; height: 70px; font-size: 2rem; background: #2d2d3a;">{{ patient.name[0] }}</div>
+        <div>
+            <h1 style="margin-bottom: 5px; display: flex; align-items: center; gap: 10px;">
+                {{ patient.name }} 
+                {% if patient.health_id %}
+                <span style="font-size: 0.7rem; padding: 3px 8px; background: rgba(124, 58, 237, 0.15); color: var(--primary); border-radius: 12px; font-family: monospace;">#{{ patient.health_id }}</span>
+                {% endif %}
+            </h1>
+            <p style="color: var(--text-muted); font-size: 0.95rem;">
+                <i class="fa-regular fa-user"></i> {{ patient.age }} yrs, {{ patient.gender }} &nbsp;&nbsp;
+                <i class="fa-solid fa-phone"></i> {{ patient.phone or 'N/A' }} 
+            </p>
+        </div>
+    </div>
+    
+    <div style="text-align: right; display: flex; gap: 10px; align-items: center;">
+        <!-- Edit & Delete buttons -->
+        {% if current_user.role_level >= 2 %}
+        <a href="{{ url_for('patient.edit', id=patient.patient_id) }}" class="btn btn-outline" style="font-size:0.85rem;"><i class="fa-solid fa-pen"></i> Edit</a>
+        {% endif %}
+        {% if current_user.role_level >= 6 %}
+        <form method="POST" action="{{ url_for('patient.delete', id=patient.patient_id) }}" onsubmit="return confirm('⚠️ Permanently delete {{ patient.name }} and all their records? This cannot be undone.')">
+            <button type="submit" class="btn btn-outline" style="font-size:0.85rem; border-color:var(--danger); color:var(--danger);"><i class="fa-solid fa-trash"></i> Delete</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<!-- AI Status Banner -->
+{% if bot_history %}
+    {% set last_bot = bot_history[0] %}
+    <div class="stat-card" style="margin-bottom: 25px; padding: 15px 25px; border-left: 4px solid {% if last_bot.risk == 'High' %}var(--danger){% elif last_bot.risk == 'Medium' %}var(--warning){% else %}var(--success){% endif %};">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <span style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px;">Latest AI Screening</span>
+                <h3 style="color: {% if last_bot.risk == 'High' %}var(--danger){% elif last_bot.risk == 'Medium' %}var(--warning){% else %}var(--success){% endif %};">
+                    {{ last_bot.condition|upper }} — {{ "%.1f"|format(last_bot.confidence*100) }}% confidence ({{ last_bot.risk }} Risk)
+                </h3>
+            </div>
+            <span class="text-muted">{{ last_bot.timestamp }}</span>
+        </div>
+    </div>
+{% endif %}
+
+<!-- Main Body -->
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 25px;">
+    
+    <!-- LEFT: Details + Timeline -->
+    <div>
+        <div class="stat-card" style="margin-bottom: 25px;">
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px;">
+                <div>
+                    <label style="display:block; font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">BLOOD TYPE</label>
+                    <strong>{{ patient.blood_group or '--' }}</strong>
+                </div>
+                <div>
+                    <label style="display:block; font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">EMERGENCY</label>
+                    <strong>{{ patient.emergency_contact or '--' }}</strong>
+                </div>
+                <div>
+                    <label style="display:block; font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">WHATSAPP</label>
+                    <strong>{{ patient.whatsapp_number or '--' }}</strong>
+                </div>
+                <div>
+                    <label style="display:block; font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">REGISTERED</label>
+                    <strong>{{ patient.created_at[:10] if patient.created_at else '--' }}</strong>
+                </div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <h3 style="margin-bottom: 20px; font-size: 1.1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                <i class="fa-solid fa-timeline text-muted"></i> Clinical Timeline
+            </h3>
+            
+            <div class="timeline" style="position: relative; padding-left: 20px;">
+                
+                <!-- Bot Screenings -->
+                {% for log in bot_history[:3] %}
+                <div class="timeline-item" style="position: relative; margin-bottom: 25px;">
+                    <span style="position: absolute; left:-24px; top:5px; background:var(--bg-panel); width:12px; height:12px; border-radius:50%; border:2px solid var(--primary);"></span>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <span style="font-weight: 600; font-size: 0.95rem;">Bot Screening <span class="badge badge-outline-general" style="font-size: 0.65rem;">AI AUTOMATED</span></span>
+                        <span style="color: var(--text-muted); font-size: 0.8rem;">{{ log.timestamp }}</span>
+                    </div>
+                    <div style="background: var(--bg-card); padding: 15px; border-radius: 8px; border: 1px solid var(--border-color);">
+                        <p style="font-size: 0.9rem;"><strong>Prediction:</strong> {{ log.condition|upper }} — {{ "%.1f"|format(log.confidence*100) }}% confidence — Risk: <span style="color: {% if log.risk == 'High' %}var(--danger){% elif log.risk == 'Medium' %}var(--warning){% else %}var(--success){% endif %};">{{ log.risk }}</span></p>
+                    </div>
+                </div>
+                {% endfor %}
+                
+                <!-- Consultations -->
+                {% for c in consultations %}
+                <div class="timeline-item" style="position: relative; margin-bottom: 25px;">
+                    <span style="position: absolute; left:-24px; top:5px; background:var(--bg-panel); width:12px; height:12px; border-radius:50%; border:2px solid #06b6d4;"></span>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <span style="font-weight: 600; font-size: 0.95rem;">Dr. {{ c.doctor_name }} <span class="badge badge-outline-doctor" style="font-size: 0.65rem;">CONSULTATION</span></span>
+                        <span style="color: var(--text-muted); font-size: 0.8rem;">{{ c.created_at[:16] }}</span>
+                    </div>
+                    <div style="background: var(--bg-card); padding: 15px; border-radius: 8px; border: 1px solid var(--border-color);">
+                        <p style="font-size: 0.9rem; margin-bottom: 8px;"><strong>Symptoms:</strong> {{ c.symptoms }}</p>
+                        <p style="font-size: 0.9rem;"><strong>Diagnosis:</strong> {{ c.diagnosis }} - {{ c.notes }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+
+                {% if not bot_history and not consultations %}
+                <p class="text-muted">No clinical events recorded yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- RIGHT: Controls & Actions -->
+    <div>
+        <!-- WhatsApp Referral Card -->
+        <div class="stat-card" style="margin-bottom: 25px;">
+            <p class="text-muted" style="font-size: 0.75rem; text-transform: uppercase; margin-bottom: 15px; letter-spacing: 0.5px;"><i class="fa-brands fa-whatsapp"></i> WhatsApp Referral</p>
+            
+            {% if patient.whatsapp_number %}
+                {% set wa_msg = "Hello " ~ patient.name ~ ", your doctor has registered you at our Bacterial Keratitis AI Screening System. Your Health ID is: *" ~ (patient.health_id or 'PENDING') ~ "*. To start your screening, open our Telegram bot: https://t.me/" ~ bot_username ~ " and use the command /link " ~ (patient.health_id or '') ~ " to connect your account." %}
+                <a href="https://wa.me/{{ patient.whatsapp_number|replace('+','')|replace(' ','') }}?text={{ wa_msg|urlencode }}" target="_blank" class="btn btn-primary btn-block" style="background: #25D366; border-color: #25D366;">
+                    <i class="fa-brands fa-whatsapp"></i> Send Screening Invite
+                </a>
+                <small class="text-muted" style="display:block; margin-top:8px;">Sends Health ID + bot link via WhatsApp to patient.</small>
+            {% else %}
+                <button class="btn btn-outline btn-block" disabled><i class="fa-brands fa-whatsapp"></i> No WhatsApp Number</button>
+                <small class="text-muted" style="display:block; margin-top:8px;">Add a WhatsApp number by editing the patient record.</small>
+            {% endif %}
+        </div>
+
+        <!-- Clinical Controls -->
+        <div class="stat-card" style="margin-bottom: 25px;">
+            <p class="text-muted" style="font-size: 0.75rem; text-transform: uppercase; margin-bottom: 15px; letter-spacing: 0.5px;">Clinical Controls</p>
+            
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                {% if current_user.role_level >= 4 %}
+                <a href="{{ url_for('medical.add', patient_id=patient.patient_id) }}" class="btn btn-outline btn-block" style="text-align: left;"><i class="fa-solid fa-notes-medical"></i> Add Clinical Note</a>
+                {% endif %}
+                {% if current_user.role_level >= 3 %}
+                <a href="{{ url_for('lab.list_labs') }}" class="btn btn-outline btn-block" style="text-align: left;"><i class="fa-solid fa-flask"></i> View Lab Queue</a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Recent Lab Results -->
+        <div class="stat-card">
+            <p class="text-muted" style="font-size: 0.75rem; text-transform: uppercase; margin-bottom: 15px; letter-spacing: 0.5px;">Recent Lab Results</p>
+            {% for lab in lab_results[:3] %}
+                <div style="padding: 10px 0; border-bottom: 1px solid var(--border-color);">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 5px;">
+                        <span><strong>{{ lab.test_name }}</strong></span>
+                        <span class="text-muted">{{ lab.created_at[:10] }}</span>
+                    </div>
+                    <div style="font-size: 0.8rem;">
+                        Status: <span style="color: {% if lab.status == 'Pending' %}var(--warning){% else %}var(--success){% endif %};">{{ lab.status }}</span>
+                    </div>
+                </div>
+            {% else %}
+                <p class="text-muted" style="font-size: 0.85rem;">No lab records.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+.badge-outline-doctor { border: 1px solid rgba(124, 58, 237, 0.5); color: #a78bfa; background: rgba(124, 58, 237, 0.1); padding: 2px 6px; border-radius: 4px; }
+.badge-outline-general { border: 1px solid rgba(148, 163, 184, 0.5); color: #cbd5e1; background: rgba(148, 163, 184, 0.1); padding: 2px 6px; border-radius: 4px; }
+</style>
+{% endblock %}

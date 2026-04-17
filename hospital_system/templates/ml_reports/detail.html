@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Grad-CAM Analysis | Bacterial Keratitis System{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{{ url_for('ml.list_reports') }}" style="color:var(--primary); font-size:0.9rem; margin-bottom:15px; display:inline-block;"><i class="fa-solid fa-arrow-left"></i> Back to AI Reports</a>
+    
+    <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+        <div>
+            <h1>Saliency Map (Grad-CAM)</h1>
+            <p class="text-muted">Diagnostic visual explanation for {{ report.patient_name }}.</p>
+        </div>
+        <div style="text-align: right;">
+            <p class="text-muted" style="font-size: 0.75rem; text-transform: uppercase; margin-bottom: 5px; letter-spacing: 0.5px;">Ensemble Confidence</p>
+            <h2 style="color: {% if report.prediction == 'Bacterial Keratitis' %}var(--danger){% else %}var(--success){% endif %}; font-size: 2rem; line-height: 1;">
+                {{ "%.1f"|format(report.confidence * 100) }}%
+            </h2>
+        </div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 2.5fr 1fr; gap: 20px;">
+    
+    <!-- Central View Panel -->
+    <div class="stat-card" style="display: flex; flex-direction: column;">
+        <div style="flex: 1; background: #000; border-radius: 8px; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; min-height: 450px; position: relative; overflow: hidden;">
+            
+            <!-- In a real system, we'd load the original vs gradcam overlay images. Mocking with placeholder text/icons due to missing dynamic image path routing for telegram uploads here -->
+            <div style="text-align: center; color: var(--text-muted);">
+                <i class="fa-solid fa-eye-dropper" style="font-size: 4rem; margin-bottom: 20px; opacity: 0.3;"></i>
+                <p>Visual Asset Viewer Endpoint</p>
+                <code style="font-size: 0.75rem; color: var(--primary);">src="{{ report.gradcam_path }}"</code>
+            </div>
+            
+            <div style="position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); padding: 8px 15px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); display: flex; gap: 10px;">
+                <button class="btn btn-sm" style="background: rgba(255,255,255,0.1); color: white;">Original</button>
+                <button class="btn btn-sm" style="background: var(--primary); color: white;">Grad-CAM Overlay</button>
+            </div>
+        </div>
+        
+        <div style="margin-top: 20px; background: rgba(124, 58, 237, 0.05); border: 1px dashed var(--primary); padding: 15px; border-radius: 8px;">
+            <h4 style="font-size: 0.85rem; color: var(--primary); margin-bottom: 5px;"><i class="fa-solid fa-brain"></i> AI Saliency Explanation</h4>
+            <p style="font-size: 0.9rem; color: var(--text-main); line-height: 1.5;">The generated Grad-CAM heatmap highlights the regions of the cornea most influential to the model's prediction. "Hotter" colors (red/yellow) indicate focal features strongly matching {{ report.prediction }} presentation in the training dataset.</p>
+        </div>
+    </div>
+    
+    <!-- Verdict Panel -->
+    <div>
+        <div class="stat-card" style="margin-bottom: 20px;">
+            <p class="text-muted" style="font-size: 0.75rem; text-transform: uppercase; margin-bottom: 5px; letter-spacing: 0.5px;">Diagnostic Verdict</p>
+            <h3 style="margin-bottom: 15px; font-size: 1.25rem;">{{ report.prediction }}</h3>
+            
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.85rem;">
+                <span class="text-muted">Report ID</span>
+                <span style="font-family: monospace;">ML-{{ "%05d"|format(report.report_id) }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.85rem;">
+                <span class="text-muted">Risk Assessed</span>
+                <span style="color: var(--danger); font-weight: 500;">{{ report.risk_level }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.85rem;">
+                <span class="text-muted">Source Input</span>
+                <span>{{ report.source }}</span>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <p class="text-muted" style="font-size: 0.75rem; text-transform: uppercase; margin-bottom: 15px; letter-spacing: 0.5px;">Clinical Validation</p>
+            
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <button class="btn btn-block" style="background: rgba(16, 185, 129, 0.1); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); justify-content: flex-start;">
+                    <i class="fa-solid fa-check-circle"></i> Confirm AI Prediction
+                </button>
+                
+                <button class="btn btn-block" style="background: rgba(245, 158, 11, 0.1); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.3); justify-content: flex-start;">
+                    <i class="fa-solid fa-flask-vial"></i> Flag for Culture Lab
+                </button>
+                
+                <button class="btn btn-block" style="background: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); justify-content: flex-start;">
+                    <i class="fa-solid fa-xmark-circle"></i> Refute Prediction
+                </button>
+            </div>
+        </div>
+    </div>
+    
+</div>
+{% endblock %}

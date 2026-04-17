@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}AI Screening Reports | Bacterial Keratitis System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1>AI Screening Reports</h1>
+        <p class="text-muted">Live results from the Telegram Bot's DenseNet121 & EfficientNet ensemble model.</p>
+    </div>
+    <div>
+        <span style="background: rgba(124,58,237,0.15); color: var(--primary); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem;">
+            <i class="fa-solid fa-robot"></i> {{ bot_screenings|length }} Total Screenings
+        </span>
+    </div>
+</div>
+
+<!-- Bot Screening Data (from history.db) -->
+<div class="stat-card">
+    <h3 style="margin-bottom: 15px; font-size: 1rem;">
+        <i class="fa-solid fa-satellite-dish" style="color: var(--primary);"></i> Live Bot Screenings
+    </h3>
+    <table class="data-table" style="width: 100%; text-align: left; border-collapse: collapse;">
+        <thead style="background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border-color);">
+            <tr>
+                <th style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500;">Patient</th>
+                <th style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500;">Health ID</th>
+                <th style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500;">Prediction</th>
+                <th style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500;">Confidence</th>
+                <th style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500;">Risk</th>
+                <th style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500;">Timestamp</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in bot_screenings %}
+            <tr style="border-bottom: 1px solid var(--border-color);">
+                <td style="padding: 15px 20px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div class="user-avatar" style="width:32px; height:32px; font-size:0.8rem; background:#2d2d3a;">{{ (s.patient_name or '?')[0] }}</div>
+                        <div>
+                            <div style="font-weight: 600;">{{ s.patient_name or 'Guest User' }}</div>
+                            {% if s.telegram_id %}
+                            <div style="font-size: 0.7rem; color: var(--text-muted);">TG: {{ s.telegram_id }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </td>
+                <td style="padding: 15px 20px; font-family: monospace; font-size: 0.85rem;">{{ s.health_id or '--' }}</td>
+                <td style="padding: 15px 20px;">
+                    <span style="color: {% if s.condition == 'keratitis' %}var(--danger){% elif s.condition == 'normal' %}var(--success){% else %}var(--warning){% endif %}; font-weight: 600;">
+                        {{ s.condition|upper }}
+                    </span>
+                </td>
+                <td style="padding: 15px 20px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div style="width: 60px; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden;">
+                            <div style="width: {{ (s.confidence * 100)|int }}%; height: 100%; background: {% if s.confidence >= 0.85 %}var(--success){% elif s.confidence >= 0.6 %}var(--warning){% else %}var(--danger){% endif %}; border-radius: 3px;"></div>
+                        </div>
+                        <span style="font-size: 0.85rem;">{{ "%.1f"|format(s.confidence * 100) }}%</span>
+                    </div>
+                </td>
+                <td style="padding: 15px 20px;">
+                    <span class="badge badge-{{ s.risk|lower }}">{{ s.risk }}</span>
+                </td>
+                <td style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem;">{{ s.timestamp }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" style="padding: 30px; text-align: center; color: var(--text-muted);">
+                    <i class="fa-solid fa-microscope" style="font-size: 2rem; margin-bottom: 10px; display:block; opacity:0.3;"></i>
+                    No bot screenings recorded yet. Patients can use <a href="https://t.me/Eyehealthcarebot" target="_blank" style="color:var(--primary);">@Eyehealthcarebot</a> to submit eye images.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+.d-flex { display: flex; }
+.justify-content-between { justify-content: space-between; }
+.align-items-center { align-items: center; }
+.btn-outline { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
+.btn-outline:hover { background: rgba(255,255,255,0.05); }
+
+.badge { padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 500; }
+.badge-high { border: 1px solid rgba(239,68,68,0.5); color: #fca5a5; background: rgba(239,68,68,0.1); }
+.badge-medium { border: 1px solid rgba(245,158,11,0.5); color: #fcd34d; background: rgba(245,158,11,0.1); }
+.badge-low { border: 1px solid rgba(20,184,166,0.5); color: #5eead4; background: rgba(20,184,166,0.1); }
+</style>
+{% endblock %}

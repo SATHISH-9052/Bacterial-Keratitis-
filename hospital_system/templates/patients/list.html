@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Directory | Bacterial Keratitis System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1>Patient Directory</h1>
+        <p class="text-muted">Manage active clinic flow and screening statuses.</p>
+    </div>
+    
+    <div class="header-actions">
+        <a href="{{ url_for('patient.add') }}" class="btn btn-primary"><i class="fa-solid fa-user-plus"></i> New Intake</a>
+    </div>
+</div>
+
+<div class="stat-card">
+    <div class="mb-4" style="display: flex; gap: 10px;">
+        <div class="search-bar" style="width: 100%; max-width: 500px;">
+            <i class="fa-solid fa-search"></i>
+            <input type="text" id="patientFilter" placeholder="Filter by name, ID, or phone..." onkeyup="filterPatients()">
+        </div>
+    </div>
+    
+    <table class="data-table" id="patientTable" style="width: 100%; text-align: left; border-collapse: collapse;">
+        <thead style="background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border-color);">
+            <tr>
+                <th style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500;">Patient</th>
+                <th style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500;">Health ID</th>
+                <th style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500;">Phone / Contact</th>
+                <th style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500;">Status</th>
+                <th style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500; text-align: right;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in patients %}
+            <tr class="patient-row" style="border-bottom: 1px solid var(--border-color);">
+                <td style="padding: 15px 20px;">
+                    <a href="{{ url_for('patient.detail', id=p.patient_id) }}" style="display: flex; align-items: center; gap: 12px; text-decoration:none; color:inherit;">
+                        <div class="user-avatar" style="background:#2d2d3a; color:white;">{{ p.name[0] }}</div>
+                        <div>
+                            <div style="font-weight: 600;">{{ p.name }}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">{{ p.age }}Y • {{ p.gender }}</div>
+                        </div>
+                    </a>
+                </td>
+                <td style="padding: 15px 20px; font-family: monospace;">
+                    {% if p.health_id %}
+                        {{ p.health_id }}
+                    {% else %}
+                        <span class="text-muted text-sm">Not linked</span>
+                    {% endif %}
+                </td>
+                <td style="padding: 15px 20px; color: var(--text-muted); font-size: 0.9rem;">
+                    {{ p.phone or 'N/A' }}
+                </td>
+                <td style="padding: 15px 20px;">
+                    <span class="badge badge-outline-general">Pending</span>
+                </td>
+                <td style="padding: 15px 20px; text-align: right;">
+                    <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                        <a href="{{ url_for('patient.detail', id=p.patient_id) }}" class="btn btn-sm btn-outline">View</a>
+                        {% if current_user.role_level >= 2 %}
+                        <a href="{{ url_for('patient.edit', id=p.patient_id) }}" class="btn btn-sm btn-outline" style="border-color: var(--primary); color: var(--primary);"><i class="fa-solid fa-pen"></i></a>
+                        {% endif %}
+                        {% if current_user.role_level >= 6 %}
+                        <form method="POST" action="{{ url_for('patient.delete', id=p.patient_id) }}" onsubmit="return confirm('Permanently delete {{ p.name }}? This cannot be undone.');" style="margin:0; display:inline;">
+                            <button type="submit" class="btn btn-sm btn-outline" style="border-color: var(--danger); color: var(--danger);"><i class="fa-solid fa-trash"></i></button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" style="padding: 20px; text-align: center; color: var(--text-muted);">No patients found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+.d-flex { display: flex; }
+.justify-content-between { justify-content: space-between; }
+.align-items-center { align-items: center; }
+.btn-outline { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
+.btn-outline:hover { background: rgba(255,255,255,0.05); }
+
+.badge { padding: 4px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 500; }
+.badge-outline-general { border: 1px solid rgba(148, 163, 184, 0.5); color: #cbd5e1; background: rgba(148, 163, 184, 0.1); }
+</style>
+
+<script>
+function filterPatients() {
+    const q = document.getElementById('patientFilter').value.toLowerCase();
+    document.querySelectorAll('.patient-row').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+}
+</script>
+{% endblock %}

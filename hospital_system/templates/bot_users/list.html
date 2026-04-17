@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Bot Users | Telegram Integration{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1><i class="fa-solid fa-robot" style="color:#0088cc;"></i> Telegram Bot Users</h1>
+        <p class="text-muted">All registered users of <a href="https://t.me/Eyehealthcarebot" target="_blank" style="color:#0088cc;">@Eyehealthcarebot</a> — live from bot database.</p>
+    </div>
+    <div>
+        <span style="background: rgba(0,136,204,0.15); color: #0088cc; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem;">
+            <i class="fa-solid fa-users"></i> {{ bot_users|length }} Total Users
+        </span>
+    </div>
+</div>
+
+<div class="stat-card" style="padding: 0; overflow: hidden;">
+    <table class="data-table" style="width: 100%; text-align: left; border-collapse: collapse;">
+        <thead style="background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border-color);">
+            <tr>
+                <th style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500;">User</th>
+                <th style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500;">Health ID</th>
+                <th style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500;">Age / Blood</th>
+                <th style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500;">Telegram ID</th>
+                <th style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500;">Screenings</th>
+                <th style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500;">Last Activity</th>
+                <th style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500;">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in bot_users %}
+            <tr style="border-bottom: 1px solid var(--border-color);">
+                <td style="padding: 15px 20px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div class="user-avatar" style="width:36px; height:36px; font-size:0.85rem; background:#1a3a4a; color:#0088cc;">{{ (u.name or '?')[0] }}</div>
+                        <div>
+                            <div style="font-weight: 600;">{{ u.name or 'Unknown' }}</div>
+                            {% if u.medical_notes %}
+                            <div style="font-size: 0.7rem; color: var(--text-muted);">{{ u.medical_notes[:30] }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </td>
+                <td style="padding: 15px 20px; font-family: monospace; font-size: 0.85rem; color: var(--primary);">{{ u.health_id or '--' }}</td>
+                <td style="padding: 15px 20px; font-size: 0.9rem;">
+                    {{ u.age or '--' }} yrs
+                    {% if u.blood_group %}<span class="text-muted">· {{ u.blood_group }}</span>{% endif %}
+                </td>
+                <td style="padding: 15px 20px;">
+                    {% if u.telegram_id %}
+                        <span style="font-family: monospace; font-size: 0.8rem;">{{ u.telegram_id }}</span>
+                    {% else %}
+                        <span style="color: var(--warning); font-size: 0.8rem;"><i class="fa-solid fa-clock"></i> Pre-registered</span>
+                    {% endif %}
+                </td>
+                <td style="padding: 15px 20px; text-align: center;">
+                    <span style="background: rgba(124,58,237,0.15); color: var(--primary); padding: 3px 10px; border-radius: 12px; font-size: 0.85rem; font-weight: 600;">
+                        {{ u.screening_count }}
+                    </span>
+                </td>
+                <td style="padding: 15px 20px; color: var(--text-muted); font-size: 0.85rem;">
+                    {{ u.last_screening or u.created_at or 'Never' }}
+                </td>
+                <td style="padding: 15px 20px;">
+                    {% if u.telegram_id %}
+                        <span style="color: var(--success); display:flex; align-items:center; gap:5px;">
+                            <span style="width:8px; height:8px; border-radius:50%; background:var(--success); display:inline-block;"></span> Active
+                        </span>
+                    {% else %}
+                        <span style="color: var(--text-muted); display:flex; align-items:center; gap:5px;">
+                            <span style="width:8px; height:8px; border-radius:50%; background:#475569; display:inline-block;"></span> Pending
+                        </span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" style="padding: 30px; text-align: center; color: var(--text-muted);">
+                    <i class="fa-solid fa-robot" style="font-size: 2rem; margin-bottom: 10px; display:block; opacity:0.3;"></i>
+                    No bot users found. Share <strong>@Eyehealthcarebot</strong> with patients.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+.d-flex { display: flex; }
+.justify-content-between { justify-content: space-between; }
+.align-items-center { align-items: center; }
+</style>
+{% endblock %}

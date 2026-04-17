@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Create Staff | Admin{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{{ url_for('staff.active_staff') }}" style="color:var(--primary); font-size:0.9rem; margin-bottom:10px; display:inline-block;"><i class="fa-solid fa-arrow-left"></i> Back to Staff List</a>
+    <h1>Create New Staff Account</h1>
+    <p class="text-muted">Provision a new hospital system account with specific role-based access.</p>
+</div>
+
+<div class="stat-card" style="max-width: 600px;">
+    <form action="{{ url_for('staff.create') }}" method="POST">
+        <div class="form-group">
+            <label for="full_name">Full Name</label>
+            <input type="text" id="full_name" name="full_name" required placeholder="e.g. Dr. Sarah Chen" class="form-control">
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div class="form-group">
+                <label for="username">System Username</label>
+                <input type="text" id="username" name="username" required placeholder="s.chen" class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Initial Password</label>
+                <input type="password" id="password" name="password" required class="form-control">
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="role_id">System Role (Access Level)</label>
+            <select id="role_id" name="role_id" required class="form-control">
+                <option value="">-- Select Role --</option>
+                {% for r in roles %}
+                    <option value="{{ r.role_id }}">{{ r.role_name }} (Level {{ r.level }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="text" id="phone" name="phone" class="form-control">
+            </div>
+        </div>
+        
+        <div style="margin-top: 30px; display: flex; justify-content: flex-end; gap: 15px;">
+            <a href="{{ url_for('staff.active_staff') }}" class="btn btn-outline">Cancel</a>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Provision Account</button>
+        </div>
+    </form>
+</div>
+
+<style>
+.form-control {
+    width: 100%;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    padding: 10px 15px;
+    border-radius: 8px;
+    outline: none;
+    font-family: inherit;
+    font-size: 0.95rem;
+}
+.form-control:focus { border-color: var(--primary); }
+select.form-control { appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 1rem center; background-size: 1em; padding-right: 2.5rem; }
+select.form-control option { background: var(--bg-panel); color: var(--text-main); }
+</style>
+{% endblock %}

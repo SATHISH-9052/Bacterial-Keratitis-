@@ -1,0 +1,27 @@
+# =============================================
+# Bacterial Keratitis AI Screening System
+# Full Requirements (Bot + Hospital Web System)
+# =============================================
+
+# --- Core Web Framework ---
+Flask==3.0.0
+Werkzeug==3.0.1
+
+# --- Deep Learning / ML ---
+torch>=2.0.0
+torchvision>=0.15.0
+timm>=0.9.0
+
+# --- Image Processing ---
+opencv-python>=4.8.0
+Pillow>=10.0.0
+numpy>=1.24.0
+
+# --- Telegram Bot ---
+python-telegram-bot>=20.7
+
+# --- Database ---
+# SQLite3 is built-in with Python (no pip install needed)
+
+# --- Utilities ---
+# asyncio-compat>=0.1.0

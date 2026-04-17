@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Bacterial Keratitis AI System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { 
+            font-family:'Inter',sans-serif; 
+            min-height:100vh; display:flex;
+            background:#0a0e1a;
+            color:#e2e8f0;
+        }
+        
+        /* Left Panel - Illustration Side */
+        .login-left {
+            flex:1; position:relative; display:flex; flex-direction:column; justify-content:center; align-items:center;
+            padding:60px;
+            background:linear-gradient(135deg, rgba(124,58,237,0.08), rgba(20,184,166,0.05));
+            overflow:hidden;
+        }
+        .login-left::before {
+            content:''; position:absolute; width:400px; height:400px; border-radius:50%;
+            background:radial-gradient(circle, rgba(124,58,237,0.12), transparent 70%);
+            top:20%; left:30%; filter:blur(60px);
+        }
+
+        .left-top {
+            position:absolute; top:30px; left:30px;
+        }
+        .left-top a {
+            color:#7c3aed; text-decoration:none; font-size:0.9rem; font-weight:500;
+            display:flex; align-items:center; gap:8px;
+        }
+        .left-top a:hover { text-decoration:underline; }
+
+        .left-content {
+            position:relative; z-index:2; text-align:center; max-width:400px;
+        }
+        .left-content h2 {
+            font-size:1.8rem; font-weight:700; margin-bottom:15px;
+        }
+        .left-content p {
+            color:#64748b; font-size:0.95rem; line-height:1.7; margin-bottom:30px;
+        }
+        .left-content img {
+            width:280px; border-radius:18px; opacity:0.85;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        /* Right Panel - Login Form */
+        .login-right {
+            width:480px; display:flex; flex-direction:column; justify-content:center;
+            padding:60px; background:#0f1629;
+            border-left:1px solid rgba(255,255,255,0.05);
+        }
+
+        .login-right h1 {
+            font-size:1.8rem; font-weight:700; margin-bottom:8px;
+        }
+        .login-right .subtitle {
+            color:#64748b; font-size:0.9rem; margin-bottom:35px;
+        }
+
+        .divider {
+            border:none; border-top:1px solid rgba(255,255,255,0.06); margin-bottom:30px;
+        }
+
+        .form-group {
+            margin-bottom:22px;
+        }
+        .form-group label {
+            display:block; font-size:0.85rem; font-weight:500; color:#94a3b8; margin-bottom:8px;
+        }
+        .form-group input {
+            width:100%; padding:13px 16px; border-radius:10px;
+            border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.03);
+            color:#e2e8f0; font-size:0.95rem; font-family:inherit;
+            transition:all 0.2s;
+        }
+        .form-group input:focus {
+            outline:none; border-color:#7c3aed; background:rgba(124,58,237,0.05);
+            box-shadow:0 0 0 3px rgba(124,58,237,0.1);
+        }
+
+        .btn-login {
+            width:100%; padding:14px; border-radius:10px; border:none;
+            background:linear-gradient(135deg,#7c3aed,#6d28d9); color:white;
+            font-size:1rem; font-weight:600; font-family:inherit;
+            cursor:pointer; transition:all 0.3s; margin-top:10px;
+        }
+        .btn-login:hover {
+            transform:translateY(-2px);
+            box-shadow:0 10px 30px rgba(124,58,237,0.4);
+        }
+
+        .login-footer {
+            margin-top:30px; text-align:center; color:#475569; font-size:0.8rem;
+        }
+
+        /* Flash messages */
+        .flash-msg {
+            padding:12px 16px; border-radius:8px; margin-bottom:20px; font-size:0.85rem;
+        }
+        .flash-danger { background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.2); color:#fca5a5; }
+        .flash-success { background:rgba(20,184,166,0.1); border:1px solid rgba(20,184,166,0.2); color:#5eead4; }
+        .flash-info { background:rgba(124,58,237,0.1); border:1px solid rgba(124,58,237,0.2); color:#a78bfa; }
+
+        @media (max-width:900px) {
+            .login-left { display:none; }
+            .login-right { width:100%; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Left Side -->
+    <div class="login-left">
+        <div class="left-top">
+            <a href="{{ url_for('landing') }}"><i class="fa-solid fa-house"></i> Go to Home Page</a>
+        </div>
+        <div class="left-content">
+            <h2>Account Login</h2>
+            <p>Enter your details to continue your session and access the Bacterial Keratitis AI Management System.</p>
+            <img src="{{ url_for('static', filename='img/eye_hero.png') }}" alt="Eye AI Screening" onerror="this.style.display='none'">
+        </div>
+    </div>
+
+    <!-- Right Side - Login Form -->
+    <div class="login-right">
+        <h1>Login</h1>
+        <p class="subtitle">Enter your details to continue.</p>
+        <hr class="divider">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-msg flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('auth.login') }}">
+            <div class="form-group">
+                <label for="username">User Name</label>
+                <input type="text" id="username" name="username" required autofocus placeholder="Enter your username">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required placeholder="Enter your password">
+            </div>
+            <button type="submit" class="btn-login">Login</button>
+        </form>
+
+        <div class="login-footer">
+            <p>&copy; 2026 Bacterial Keratitis AI System. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>
